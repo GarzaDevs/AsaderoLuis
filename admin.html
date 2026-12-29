@@ -1,0 +1,29 @@
+<!doctype html><html lang="es"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex">
+<title>Administrar menú</title>
+<style>body{font:16px system-ui;background:#1d120b;color:#fff3dc;max-width:640px;margin:auto;padding:16px}input,select,button{font:inherit;padding:9px;border-radius:6px;border:0;width:100%;box-sizing:border-box;margin:3px 0}button{background:#ffc21c;font-weight:700}fieldset{margin:12px 0;border:1px solid #5a3a22;border-radius:8px}input[type=checkbox]{width:auto}</style>
+<h1>Administrar menú</h1>
+<input id="repo" placeholder="usuario/repositorio"><input id="tok" type="password" placeholder="Token de GitHub">
+<form id="f"><div id="neg"></div><div id="ps"></div><button type="button" id="add">Agregar producto</button><button>Publicar cambios</button><button type="button" id="bajar">Descargar menu.json</button></form><p id="msg" role="status"></p>
+<script>
+const $=s=>document.querySelector(s),esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+let D;
+const u=location.hostname.split('.')[0],r=location.pathname.split('/')[1];
+if(location.hostname.endsWith('github.io'))$('#repo').value=u+'/'+(r&&!r.includes('.')?r:u+'.github.io');
+$('#tok').value=sessionStorage.tok||'';
+const campo=(o,i,k,l)=>typeof o[k]=='boolean'?`<label><input type="checkbox" data-i="${i}" data-k="${k}" ${o[k]?'checked':''}> ${l}</label><br>`:`<label>${l}<input data-i="${i}" data-k="${k}" value="${esc(o[k])}" ${k=='precio'?'type="number" min="0" required':''}></label>`;
+function pintar(){
+ $('#neg').innerHTML='<fieldset><legend>Negocio</legend>'+[['nombre','Nombre'],['lema','Lema'],['telefono','Teléfono (10 dígitos)'],['direccion','Dirección'],['horario','Horario'],['envio','Envío'],['demo','Modo demo']].map(([k,l])=>campo(D.negocio,'n',k,l)).join('')+'</fieldset>';
+ $('#ps').innerHTML=D.productos.map((p,i)=>`<fieldset><legend>${esc(p.nombre)}</legend>${[['nombre','Nombre'],['precio','Precio'],['desc','Descripción'],['cat','Categoría'],['foto','Foto (ejemplo: imagenes/tacos.jpg)']].map(([k,l])=>campo(p,i,k,l)).join('')}<select data-i="${i}" data-k="turno"><option value="dia">De día</option><option value="noche" ${p.turno=='noche'?'selected':''}>De noche</option></select>${campo(p,i,'desde','Precio "desde"')}${campo(p,i,'oculto','Ocultar o agotado')}<button type="button" data-del="${i}">Eliminar</button></fieldset>`).join('')}
+$('#f').oninput=e=>{const{i,k}=e.target.dataset;if(!k)return;const o=i=='n'?D.negocio:D.productos[i];o[k]=e.target.type=='checkbox'?e.target.checked:k=='precio'?+e.target.value:e.target.value};
+$('#f').onclick=e=>{const i=e.target.dataset.del;if(i!=null&&confirm('¿Eliminar este producto?')){D.productos.splice(i,1);pintar()}};
+$('#add').onclick=()=>{D.productos.push({turno:'noche',cat:'Nuevos',nombre:'Nuevo producto',precio:0,desc:'',desde:false,foto:'',oculto:false});pintar()};
+$('#bajar').onclick=()=>{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(D,null,1)]));a.download='menu.json';a.click()};
+$('#f').onsubmit=async e=>{e.preventDefault();const m=$('#msg'),t=$('#tok').value.trim(),url=`https://api.github.com/repos/${$('#repo').value.trim()}/contents/menu.json`,H={Authorization:'Bearer '+t};
+ m.textContent='Publicando…';
+ try{const g=await fetch(url,{headers:H,cache:'no-store'});if(!g.ok)throw g.status;
+  const b=new TextEncoder().encode(JSON.stringify(D,null,1));
+  const p=await fetch(url,{method:'PUT',headers:H,body:JSON.stringify({message:'Actualizar menú',sha:(await g.json()).sha,content:btoa(String.fromCharCode(...b))})});
+  if(!p.ok)throw p.status;sessionStorage.tok=t;m.textContent='Publicado. El cambio se ve en 1 o 2 minutos.';
+ }catch(x){m.textContent=`No se publicó (${x}). Revisa el repositorio y que el token tenga permiso Contents: Read and write.`}};
+fetch('menu.json?'+Date.now()).then(r=>r.json()).then(j=>{D=j;pintar()}).catch(()=>$('#msg').textContent='No se pudo cargar menu.json.');
+</script></html>

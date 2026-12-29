@@ -1,0 +1,143 @@
+{
+ "negocio": {
+  "nombre": "El Asadero de Luis",
+  "lema": "El mejor sabor a la parrilla, desde 1998",
+  "telefono": "8662130990",
+  "demo": true,
+  "direccion": "Zaragoza #201, Zona Centro, San Buenaventura, Coahuila",
+  "horario": "Día: martes a domingo, 9 a.m. a 5 p.m. Noche: jueves a domingo, 5 p.m. a 12 a.m.",
+  "envio": "Servicio a domicilio con repartidor independiente. Pregunta costo y zona."
+ },
+ "productos": [
+  {
+   "turno": "dia",
+   "cat": "Pollo y carne",
+   "nombre": "Pollo deshuesado",
+   "precio": 80,
+   "desc": "El original de San Buenaventura. Paquetes de 1 a 4 personas, hasta $240.",
+   "desde": true,
+   "foto": "",
+   "oculto": false
+  },
+  {
+   "turno": "dia",
+   "cat": "Pollo y carne",
+   "nombre": "Paquetes de carne asada",
+   "precio": 100,
+   "desc": "De 1 a 4 personas, hasta $400.",
+   "desde": true,
+   "foto": "",
+   "oculto": false
+  },
+  {
+   "turno": "dia",
+   "cat": "Pollo y carne",
+   "nombre": "Carne asada para 2",
+   "precio": 220,
+   "desc": "Con salchichas, tortillas, limón, salsa verde y cebolla caramelizada.",
+   "desde": false,
+   "foto": "",
+   "oculto": false
+  },
+  {
+   "turno": "dia",
+   "cat": "Parrilladas",
+   "nombre": "Parrillada mixta para 2",
+   "precio": 180,
+   "desc": "Carne, salchicha, camarón, tortillas y limón.",
+   "desde": false,
+   "foto": "",
+   "oculto": false
+  },
+  {
+   "turno": "dia",
+   "cat": "Parrilladas",
+   "nombre": "Parrillada mixta para 4",
+   "precio": 330,
+   "desc": "",
+   "desde": false,
+   "foto": "",
+   "oculto": false
+  },
+  {
+   "turno": "noche",
+   "cat": "Tacos",
+   "nombre": "Tacos de bisteck",
+   "precio": 99,
+   "desc": "Orden en harina o maíz.",
+   "desde": false,
+   "foto": "",
+   "oculto": false
+  },
+  {
+   "turno": "noche",
+   "cat": "Tacos",
+   "nombre": "Tacos de salchichón especial",
+   "precio": 99,
+   "desc": "Orden de 4 con carne picada, guacamole y salchichón.",
+   "desde": false,
+   "foto": "",
+   "oculto": false
+  },
+  {
+   "turno": "noche",
+   "cat": "Antojos",
+   "nombre": "Gringa, pirata o campechana",
+   "precio": 99,
+   "desc": "Dinos cuál quieres.",
+   "desde": false,
+   "foto": "",
+   "oculto": false
+  },
+  {
+   "turno": "noche",
+   "cat": "Antojos",
+   "nombre": "Burrito de asada",
+   "precio": 99,
+   "desc": "Asada, pastor o mixto.",
+   "desde": false,
+   "foto": "",
+   "oculto": false
+  },
+  {
+   "turno": "noche",
+   "cat": "Antojos",
+   "nombre": "Lonche de bisteck o pastor",
+   "precio": 45,
+   "desc": "",
+   "desde": false,
+   "foto": "",
+   "oculto": false
+  },
+  {
+   "turno": "noche",
+   "cat": "Especialidades",
+   "nombre": "Nachos",
+   "precio": 130,
+   "desc": "Con carne y guacamole.",
+   "desde": false,
+   "foto": "",
+   "oculto": false
+  },
+  {
+   "turno": "noche",
+   "cat": "Especialidades",
+   "nombre": "Papa asada",
+   "precio": 110,
+   "desc": "Mixta o de asada.",
+   "desde": false,
+   "foto": "",
+   "oculto": false
+  },
+  {
+   "turno": "noche",
+   "cat": "Para compartir",
+   "nombre": "Paquete taquero mixto",
+   "precio": 229,
+   "desc": "Charola de carne mixta, tortillas, cilantro, cebolla y salsas.",
+   "desde": false,
+   "foto": "",
+   "oculto": false
+  }
+ ]
+}
