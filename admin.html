@@ -1,29 +1,60 @@
-<!doctype html><html lang="es"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex">
-<title>Administrar menú</title>
-<style>body{font:16px system-ui;background:#1d120b;color:#fff3dc;max-width:640px;margin:auto;padding:16px}input,select,button{font:inherit;padding:9px;border-radius:6px;border:0;width:100%;box-sizing:border-box;margin:3px 0}button{background:#ffc21c;font-weight:700}fieldset{margin:12px 0;border:1px solid #5a3a22;border-radius:8px}input[type=checkbox]{width:auto}</style>
-<h1>Administrar menú</h1>
-<input id="repo" placeholder="usuario/repositorio"><input id="tok" type="password" placeholder="Token de GitHub">
-<form id="f"><div id="neg"></div><div id="ps"></div><button type="button" id="add">Agregar producto</button><button>Publicar cambios</button><button type="button" id="bajar">Descargar menu.json</button></form><p id="msg" role="status"></p>
+<!doctype html><html lang="es"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><link href="https://fonts.googleapis.com/css2?family=Bangers&family=Barlow:wght@400;600;700&display=swap" rel="stylesheet">
+<title>Panel del menú</title><style>:root{--n:#120a06;--c:#24150c;--l:#4a2c18;--t:#fff3dc;--m:#cfae85;--y:#ffc21c;--o:#ff6a00;--r:#b81d0c}*{box-sizing:border-box;margin:0}body{background:var(--n);color:var(--t);font:16px/1.4 Barlow,sans-serif}h1,h2{font-family:Bangers,Impact,sans-serif;font-weight:400;letter-spacing:1px}button,.btn{font:700 1rem Barlow,sans-serif;cursor:pointer;border:0;border-radius:10px;padding:11px 16px;background:var(--y);color:#120a06;text-decoration:none;display:inline-block}button:focus-visible,a:focus-visible{outline:3px solid #fff}[hidden]{display:none!important}.tabs{position:sticky;top:0;z-index:2;background:var(--n);display:flex;gap:6px;padding:10px 0}.tabs button{flex:1;background:var(--c);color:var(--t)}.tabs .on{background:var(--o);color:#120a06}
+body{max-width:720px;margin:auto;padding:0 14px 40px}header{display:flex;justify-content:space-between;align-items:center;padding:16px 0}h1{font-size:2rem;color:var(--y)}
+input,textarea,select{font:inherit;width:100%;padding:11px;margin:3px 0 10px;border-radius:10px;border:1px solid var(--l);background:var(--n);color:var(--t)}input[type=checkbox]{width:auto}
+.row{display:flex;gap:12px;align-items:center;width:100%;text-align:left;background:var(--c);color:var(--t);margin-bottom:6px;padding:8px}.row img,.row i{width:52px;height:52px;border-radius:8px;object-fit:cover;background:var(--l)}.row span{flex:1}.row small{display:block;color:var(--m);font-weight:400}
+h2{color:var(--o);margin:14px 0 6px}dialog{margin:auto;width:min(520px,94vw);max-height:92vh;background:var(--c);color:var(--t);border:1px solid var(--l);border-radius:18px;padding:18px}dialog::backdrop{background:#000c}
+#drop{display:block;border:2px dashed var(--o);border-radius:14px;padding:22px;text-align:center;cursor:pointer;margin-bottom:12px}#drop.over{background:var(--l)}
+#prev{position:relative;margin-bottom:12px}#prev img{width:100%;max-height:240px;object-fit:cover;border-radius:14px}#prev button{position:absolute;top:8px;right:8px;background:var(--r);color:#fff}
+#msg{color:var(--y);min-height:1.4em}</style>
+<header><h1>Panel del menú</h1><button id="pub" disabled>Publicar cambios</button></header><p id="msg" role="status"></p>
+<nav class="tabs"><button data-v="dia" class="on">De día</button><button data-v="noche">De noche</button><button data-v="neg">Negocio</button><button data-v="con">Conexión</button></nav>
+<section id="prods"><input id="q" type="search" placeholder="Buscar producto"><button id="add">Agregar producto</button><div id="lista"></div></section>
+<section id="neg" hidden></section>
+<section id="con" hidden><label>Repositorio<input id="repo" placeholder="usuario/repositorio"></label><label>Token de GitHub<input id="tok" type="password"></label><button id="load">Conectar y cargar menú</button> <button id="bajar">Descargar respaldo</button></section>
+<dialog id="dlg"><div id="prev"><img alt="Foto del producto"><button id="quitar" aria-label="Eliminar foto">✕</button></div><label id="drop">Arrastra una foto aquí o tócala para elegirla<input id="file" type="file" accept="image/*" hidden></label>
+<div id="campos"></div><button id="ok">Listo</button> <button id="del" style="background:var(--r);color:#fff">Eliminar producto</button></dialog>
 <script>
-const $=s=>document.querySelector(s),esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
-let D;
+const $=s=>document.querySelector(s),$$=s=>document.querySelectorAll(s),esc=s=>String(s??"").replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;","'":"&quot;"}[c]));
+let D,cur,v='dia',sucio=false,viejas=[];const local={};
 const u=location.hostname.split('.')[0],r=location.pathname.split('/')[1];
 if(location.hostname.endsWith('github.io'))$('#repo').value=u+'/'+(r&&!r.includes('.')?r:u+'.github.io');
-$('#tok').value=sessionStorage.tok||'';
-const campo=(o,i,k,l)=>typeof o[k]=='boolean'?`<label><input type="checkbox" data-i="${i}" data-k="${k}" ${o[k]?'checked':''}> ${l}</label><br>`:`<label>${l}<input data-i="${i}" data-k="${k}" value="${esc(o[k])}" ${k=='precio'?'type="number" min="0" required':''}></label>`;
-function pintar(){
- $('#neg').innerHTML='<fieldset><legend>Negocio</legend>'+[['nombre','Nombre'],['lema','Lema'],['telefono','Teléfono (10 dígitos)'],['direccion','Dirección'],['horario','Horario'],['envio','Envío'],['demo','Modo demo']].map(([k,l])=>campo(D.negocio,'n',k,l)).join('')+'</fieldset>';
- $('#ps').innerHTML=D.productos.map((p,i)=>`<fieldset><legend>${esc(p.nombre)}</legend>${[['nombre','Nombre'],['precio','Precio'],['desc','Descripción'],['cat','Categoría'],['foto','Foto (ejemplo: imagenes/tacos.jpg)']].map(([k,l])=>campo(p,i,k,l)).join('')}<select data-i="${i}" data-k="turno"><option value="dia">De día</option><option value="noche" ${p.turno=='noche'?'selected':''}>De noche</option></select>${campo(p,i,'desde','Precio "desde"')}${campo(p,i,'oculto','Ocultar o agotado')}<button type="button" data-del="${i}">Eliminar</button></fieldset>`).join('')}
-$('#f').oninput=e=>{const{i,k}=e.target.dataset;if(!k)return;const o=i=='n'?D.negocio:D.productos[i];o[k]=e.target.type=='checkbox'?e.target.checked:k=='precio'?+e.target.value:e.target.value};
-$('#f').onclick=e=>{const i=e.target.dataset.del;if(i!=null&&confirm('¿Eliminar este producto?')){D.productos.splice(i,1);pintar()}};
-$('#add').onclick=()=>{D.productos.push({turno:'noche',cat:'Nuevos',nombre:'Nuevo producto',precio:0,desc:'',desde:false,foto:'',oculto:false});pintar()};
+$('#repo').value=localStorage.repo||$('#repo').value;$('#tok').value=sessionStorage.tok||'';
+const api=async(path,o={},raw)=>{const x=await fetch(`https://api.github.com/repos/${$('#repo').value.trim()}/contents/${path}`,{cache:'no-store',...o,headers:{Authorization:'Bearer '+$('#tok').value.trim(),Accept:raw?'application/vnd.github.raw+json':'application/vnd.github+json'}});if(!x.ok)throw x.status;return x.json()};
+const src=f=>local[f]||f,cambio=()=>{sucio=true;$('#msg').textContent='Tienes cambios sin publicar.'};
+const campo=([k,l],o)=>typeof o[k]=='boolean'?`<p><label><input type="checkbox" data-k="${k}" ${o[k]?'checked':''}> ${l}</label></p>`:`<label>${l}<input data-k="${k}" value="${esc(o[k])}" ${k=='precio'?'type="number" min="0"':''}></label>`;
+function lista(){const q=$('#q').value.toLowerCase(),g={};
+ D.productos.forEach((p,i)=>{if(p.turno==v&&p.nombre.toLowerCase().includes(q))(g[p.cat]??=[]).push([p,i])});
+ $('#lista').innerHTML=Object.keys(g).map(c=>`<h2>${esc(c)}</h2>`+g[c].map(([p,i])=>`<button class="row" data-i="${i}">${p.foto?`<img src="${esc(src(p.foto))}" alt="">`:'<i></i>'}<span>${esc(p.nombre)}<small>${p.oculto?'Oculto':p.foto?'':'Sin foto'}</small></span>$${+p.precio}</button>`).join('')).join('')||'<p>No hay productos aquí.</p>'}
+function foto(){const f=cur.foto;$('#prev').hidden=!f;if(f)$('#prev img').src=src(f)}
+function abrir(i){cur=D.productos[i];foto();$('#campos').innerHTML=[['nombre','Nombre'],['precio','Precio'],['desc','Descripción'],['cat','Categoría'],['desde','Mostrar como "Desde"'],['oculto','Ocultar o agotado']].map(c=>campo(c,cur)).join('')+`<label>Turno<select data-k="turno"><option value="dia">De día</option><option value="noche" ${cur.turno=='noche'?'selected':''}>De noche</option></select></label>`;$('#dlg').showModal()}
+function iniciar(j){D=j;viejas=D.productos.map(p=>p.foto).filter(f=>f.startsWith('imagenes/'));sucio=false;$('#pub').disabled=false;lista();
+ $('#neg').innerHTML=[['nombre','Nombre'],['lema','Lema'],['telefono','Teléfono (10 dígitos)'],['direccion','Dirección'],['horario','Horario'],['envio','Envío'],['demo','Modo demo']].map(c=>campo(c,D.negocio)).join('')}
+const editar=o=>e=>{const k=e.target.dataset.k;if(!k)return;o()[k]=e.target.type=='checkbox'?e.target.checked:k=='precio'?+e.target.value:e.target.value;cambio()};
+$('#campos').oninput=editar(()=>cur);$('#neg').oninput=editar(()=>D.negocio);
+async function subir(file){if(!file?.type.startsWith('image/'))return;
+ try{const b=await createImageBitmap(file),k=Math.min(1,1000/Math.max(b.width,b.height)),c=document.createElement('canvas');c.width=b.width*k;c.height=b.height*k;
+ const x=c.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,c.width,c.height);x.drawImage(b,0,0,c.width,c.height);cur.foto=c.toDataURL('image/jpeg',.82);foto();cambio()}catch{alert('No se pudo leer esa imagen. Prueba con JPG o PNG.')}}
+$('#file').onchange=e=>{subir(e.target.files[0]);e.target.value=''};
+const dr=$('#drop');dr.ondragover=e=>{e.preventDefault();dr.classList.add('over')};dr.ondragleave=()=>dr.classList.remove('over');dr.ondrop=e=>{e.preventDefault();dr.classList.remove('over');subir(e.dataTransfer.files[0])};
+$('#quitar').onclick=()=>{cur.foto='';foto();cambio()};
+$('#ok').onclick=()=>$('#dlg').close();$('#dlg').onclose=lista;
+$('#del').onclick=()=>{if(confirm('¿Eliminar este producto?')){D.productos.splice(D.productos.indexOf(cur),1);cambio();$('#dlg').close()}};
+$('#lista').onclick=e=>{const b=e.target.closest('[data-i]');if(b)abrir(b.dataset.i)};
+$('#q').oninput=()=>D&&lista();
+$('#add').onclick=()=>{if(!D)return;D.productos.push({turno:v,cat:'Nuevos',nombre:'Nuevo producto',precio:0,desc:'',desde:false,foto:'',oculto:false});cambio();lista();abrir(D.productos.length-1)};
+$('.tabs').onclick=e=>{const t=e.target.dataset.v;if(!t)return;$$('.tabs button').forEach(b=>b.classList.toggle('on',b==e.target));const p=t=='dia'||t=='noche';$('#prods').hidden=!p;$('#neg').hidden=t!='neg';$('#con').hidden=t!='con';if(p){v=t;D&&lista()}};
+$('#load').onclick=async()=>{if(sucio&&!confirm('Se perderán los cambios sin publicar. ¿Continuar?'))return;try{iniciar(await api('menu.json',{},true));localStorage.repo=$('#repo').value;sessionStorage.tok=$('#tok').value;$('#msg').textContent='Conectado.'}catch(x){$('#msg').textContent=`No se pudo conectar (${x}). Revisa repositorio y token.`}};
 $('#bajar').onclick=()=>{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(D,null,1)]));a.download='menu.json';a.click()};
-$('#f').onsubmit=async e=>{e.preventDefault();const m=$('#msg'),t=$('#tok').value.trim(),url=`https://api.github.com/repos/${$('#repo').value.trim()}/contents/menu.json`,H={Authorization:'Bearer '+t};
- m.textContent='Publicando…';
- try{const g=await fetch(url,{headers:H,cache:'no-store'});if(!g.ok)throw g.status;
-  const b=new TextEncoder().encode(JSON.stringify(D,null,1));
-  const p=await fetch(url,{method:'PUT',headers:H,body:JSON.stringify({message:'Actualizar menú',sha:(await g.json()).sha,content:btoa(String.fromCharCode(...b))})});
-  if(!p.ok)throw p.status;sessionStorage.tok=t;m.textContent='Publicado. El cambio se ve en 1 o 2 minutos.';
- }catch(x){m.textContent=`No se publicó (${x}). Revisa el repositorio y que el token tenga permiso Contents: Read and write.`}};
-fetch('menu.json?'+Date.now()).then(r=>r.json()).then(j=>{D=j;pintar()}).catch(()=>$('#msg').textContent='No se pudo cargar menu.json.');
+$('#pub').onclick=async()=>{const m=$('#msg'),btn=$('#pub');btn.disabled=true;m.textContent='Publicando, no cierres la página…';
+ try{const {sha}=await api('menu.json');
+  for(const p of D.productos)if(p.foto.startsWith('data:')){const path=`imagenes/${crypto.randomUUID()}.jpg`;await api(path,{method:'PUT',body:JSON.stringify({message:'Subir foto',content:p.foto.split(',')[1]})});local[path]=p.foto;p.foto=path}
+  const bytes=new TextEncoder().encode(JSON.stringify(D,null,1));
+  await api('menu.json',{method:'PUT',body:JSON.stringify({message:'Actualizar menú',sha,content:btoa(String.fromCharCode(...bytes))})});
+  const usadas=D.productos.map(p=>p.foto);
+  for(const f of viejas.filter(f=>!usadas.includes(f)))try{const x=await api(f);await api(f,{method:'DELETE',body:JSON.stringify({message:'Borrar foto',sha:x.sha})})}catch{}
+  viejas=usadas.filter(f=>f.startsWith('imagenes/'));sucio=false;sessionStorage.tok=$('#tok').value;localStorage.repo=$('#repo').value;m.textContent='Publicado. Se verá en el menú en 1 o 2 minutos.';
+ }catch(x){m.textContent=`No se publicó (${x}). Revisa la pestaña Conexión.`}btn.disabled=false};
+onbeforeunload=e=>{if(sucio)e.preventDefault()};
+fetch('menu.json?'+Date.now()).then(r=>r.json()).then(iniciar).catch(()=>$('#msg').textContent='Entra a Conexión para cargar el menú.');
 </script></html>

@@ -1,23 +1,18 @@
-<!doctype html><html lang="es"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex">
-<title>El Asadero de Luis | Menú</title>
-<link href="https://fonts.googleapis.com/css2?family=Bangers&family=Barlow:wght@400;600;700&display=swap" rel="stylesheet">
-<style>
-:root{--n:#000;--c:#1d120b;--t:#fff3dc;--y:#ffc21c;--o:#ff6a00;--r:#c9210f}
-*{box-sizing:border-box;margin:0}body{background:var(--n);color:var(--t);font:16px/1.45 Barlow,sans-serif;padding-bottom:90px}
-header{text-align:center;padding:36px 16px 46px;background:radial-gradient(120% 90% at 50% 115%,var(--o),var(--r) 35%,#000 72%)}
-h1{font:clamp(3rem,15vw,6rem)/.95 Bangers,Impact,sans-serif;color:var(--y);-webkit-text-stroke:2px #000;text-shadow:5px 5px 0 #000}
-main,footer{max-width:640px;margin:auto;padding:16px}
-a,button{font:700 1rem Barlow,sans-serif;cursor:pointer;border:0;border-radius:8px;padding:11px 16px;background:var(--y);color:#000;text-decoration:none;display:inline-block}
-nav{display:grid;grid-template-columns:1fr 1fr;gap:8px}nav button{background:var(--c);color:var(--t)}nav .on{background:var(--o);color:#000}
-h2{font:2rem Bangers,Impact,sans-serif;color:var(--o);margin:26px 0 4px;letter-spacing:1px}
-article{display:flex;gap:12px;align-items:center;padding:12px 0;border-bottom:1px dashed #5a3a22}article div{flex:1}
-article img{width:72px;height:72px;object-fit:cover;border-radius:8px}small{display:block;color:#d5bd98}b{color:var(--y);font-size:1.15rem}
-#bar{position:fixed;left:12px;right:12px;bottom:12px;background:#25d366;text-align:center}[hidden]{display:none!important}
-#demo{background:var(--y);color:#000;text-align:center;padding:6px;font-weight:600}
-</style>
+<!doctype html><html lang="es"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><link href="https://fonts.googleapis.com/css2?family=Bangers&family=Barlow:wght@400;600;700&display=swap" rel="stylesheet">
+<title>El Asadero de Luis | Menú</title><style>:root{--n:#120a06;--c:#24150c;--l:#4a2c18;--t:#fff3dc;--m:#cfae85;--y:#ffc21c;--o:#ff6a00;--r:#b81d0c}*{box-sizing:border-box;margin:0}body{background:var(--n);color:var(--t);font:16px/1.4 Barlow,sans-serif}h1,h2{font-family:Bangers,Impact,sans-serif;font-weight:400;letter-spacing:1px}button,.btn{font:700 1rem Barlow,sans-serif;cursor:pointer;border:0;border-radius:10px;padding:11px 16px;background:var(--y);color:#120a06;text-decoration:none;display:inline-block}button:focus-visible,a:focus-visible{outline:3px solid #fff}[hidden]{display:none!important}.tabs{position:sticky;top:0;z-index:2;background:var(--n);display:flex;gap:6px;padding:10px 0}.tabs button{flex:1;background:var(--c);color:var(--t)}.tabs .on{background:var(--o);color:#120a06}
+header{text-align:center;padding:44px 16px 38px;background:radial-gradient(110% 80% at 50% 108%,#ff8a00,var(--r) 40%,#120a06 75%);border-bottom:10px solid;border-image:repeating-linear-gradient(90deg,#000 0 14px,#5a5048 14px 20px) 10}
+h1{font-size:clamp(3.2rem,15vw,6.5rem);line-height:.92;color:var(--y);text-shadow:3px 3px 0 #000,6px 6px 0 var(--r);transform:rotate(-2deg);max-width:700px;margin:0 auto 14px}
+main,footer{max-width:900px;margin:auto;padding:0 14px}footer{padding-bottom:110px}
+h2{font-size:2.1rem;color:var(--y);margin:24px 0 10px}
+.g{display:grid;gap:12px;grid-template-columns:repeat(auto-fill,minmax(250px,1fr))}
+article{background:var(--c);border:1px solid var(--l);border-radius:16px;overflow:hidden;display:flex;flex-direction:column}
+article img{width:100%;aspect-ratio:4/3;object-fit:cover}article>div{padding:14px;flex:1}article strong{font-size:1.2rem}article p{color:var(--m)}
+.pie{display:flex;justify-content:space-between;align-items:center;padding:0 14px 14px;gap:8px}.price{font:2rem Bangers,Impact,sans-serif;color:var(--o)}
+#bar{position:fixed;left:12px;right:12px;bottom:12px;max-width:600px;margin:auto;background:#25d366;z-index:3;padding:15px}
+#demo{background:var(--y);color:#120a06;text-align:center;padding:6px;font-weight:600}</style>
 <div id="demo" hidden>Demo de propuesta, no es la página oficial. Confirma precios con el negocio.</div>
 <header><h1 id="nom">Menú</h1><p id="lema"></p><p style="margin-top:14px"><a id="tel">Llamar para pedir</a></p></header>
-<main><nav><button data-t="dia">De día</button><button data-t="noche">De noche</button></nav><div id="lista">Cargando menú…</div></main>
+<main><nav class="tabs"><button data-t="dia">De día</button><button data-t="noche">De noche</button></nav><div id="lista">Cargando menú…</div></main>
 <footer id="pie"></footer><button id="bar" hidden></button>
 <script>
 const $=s=>document.querySelector(s),esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
@@ -27,9 +22,8 @@ let turno=hoy.getHours()>=17&&[4,5,6,0].includes(hoy.getDay())?'noche':'dia';
 function pintar(){
  document.querySelectorAll('nav button').forEach(b=>b.className=b.dataset.t==turno?'on':'');
  let h='',cat='';
- D.productos.forEach((p,i)=>{if(p.turno!=turno||p.oculto)return;
-  if(p.cat!=cat){cat=p.cat;h+=`<h2>${esc(cat)}</h2>`}
-  h+=`<article>${p.foto?`<img src="${esc(p.foto)}" alt="">`:''}<div><strong>${esc(p.nombre)}</strong><small>${esc(p.desc)}</small><b>${p.desde?'Desde ':''}$${+p.precio}</b></div>${p.desde?'':`<button data-m="${i}" aria-label="Quitar uno" ${car[i]?'':'hidden'}>−</button><span>${car[i]||''}</span><button data-a="${i}" aria-label="Agregar">+</button>`}</article>`});
+ const g={};D.productos.forEach((p,i)=>{if(p.turno==turno&&!p.oculto)(g[p.cat]??=[]).push([p,i])});
+ for(const c in g)h+=`<h2>${esc(c)}</h2><div class="g">`+g[c].map(([p,i])=>`<article>${p.foto?`<img src="${esc(p.foto)}" alt="${esc(p.nombre)}" loading="lazy">`:''}<div><strong>${esc(p.nombre)}</strong><p>${esc(p.desc)}</p></div><div class="pie"><span class="price">${p.desde?'Desde ':''}$${+p.precio}</span>${p.desde?'':`<span><button data-m="${i}" aria-label="Quitar uno" ${car[i]?'':'hidden'}>−</button> ${car[i]||''} <button data-a="${i}">${car[i]?'+':'Agregar'}</button></span>`}</div></article>`).join('')+'</div>';
  $('#lista').innerHTML=h;
  const ids=Object.keys(car).filter(i=>car[i]),tot=ids.reduce((s,i)=>s+car[i]*D.productos[i].precio,0);
  $('#bar').hidden=!ids.length;$('#bar').textContent=`Enviar pedido por WhatsApp ($${tot})`;
